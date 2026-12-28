@@ -5,10 +5,40 @@ export type PaperStatus =
   | 'UNDER_REVIEW'
   | 'REBUTTAL'
   | 'ACCEPTED'
+  | 'ACCEPTED_QUALIFIED'
   | 'REJECTED'
   | 'PUBLISHED';
 
 export type AssignmentStatus = 'ASSIGNED' | 'COMPLETED';
+
+// ─── Formal Claim-Trial (Dung's Abstract Argumentation) ─────────────────────
+
+export type ArgumentKind =
+  | 'CLAIM'
+  | 'NARROWING'
+  | 'ATTACK'
+  | 'REBUTTAL'
+  | 'CONCESSION'
+  | 'SUPPORT'
+  | 'RULING';
+
+export type AttackCategory =
+  | 'COUNTER_EXAMPLE'
+  | 'MISSING_ASSUMPTION'
+  | 'MATH_FLAW'
+  | 'STALE_BASELINE'
+  | 'METHOD_GAP'
+  | 'SCOPE_OVERREACH';
+
+export type EdgeType = 'ATTACKS' | 'DEPENDS_ON' | 'REFINES';
+
+export type DungLabel = 'IN' | 'OUT' | 'UNDECIDED' | 'SUPERSEDED';
+
+export type TrialVerdict =
+  | 'ACCEPTED'
+  | 'ACCEPTED_QUALIFIED'
+  | 'NEEDS_ADJUDICATION'
+  | 'REJECTED';
 
 export interface User {
   user_id: string;
@@ -38,7 +68,6 @@ export interface Paper {
   file_hash: string | null;
   status: PaperStatus;
   submitted_at: string;
-  // Joined fields for display
   author?: User;
   track?: Track;
 }
@@ -49,37 +78,96 @@ export interface ReviewAssignment {
   reviewer_id: string;
   assigned_at: string;
   status: AssignmentStatus;
-  // Joined fields
   paper?: Paper;
   reviewer?: User;
-  review?: Review;
 }
 
-export interface Review {
-  review_id: string;
-  assignment_id: string;
-  originality_score: number; // 1..10
-  technical_score: number;   // 1..10
-  clarity_score: number;     // 1..10
-  written_feedback: string;
-  submitted_at: string;
-  // Computed / joined fields
-  raw_weighted_score?: number;
-  reviewer?: User;
-}
-
-export interface RebuttalComment {
-  comment_id: string;
+export interface ArgumentNode {
+  arg_id: string;
   paper_id: string;
-  user_id: string;
-  parent_comment_id: string | null;
+  author_user_id: string;
+  kind: ArgumentKind;
+  category: AttackCategory | null;
+  code: string; // e.g. C1, C1', A1, R1, K1, G1
   body: string;
+  is_core: boolean;
+  narrowed_from_id: string | null;
   created_at: string;
-  // CTE fields
-  depth?: number;
-  user_role?: UserRole;
-  display_name?: string;
-  children?: RebuttalComment[];
+}
+
+export interface BlindArgumentNode {
+  arg_id: string;
+  paper_id: string;
+  author_user_id: string | null;
+  author_role: UserRole;
+  display_name: string;
+  kind: ArgumentKind;
+  category: AttackCategory | null;
+  code: string;
+  body: string;
+  is_core: boolean;
+  narrowed_from_id: string | null;
+  created_at: string;
+  double_blind_active: boolean;
+}
+
+export interface ArgumentEdge {
+  edge_id: string;
+  paper_id: string;
+  from_arg_id: string;
+  to_arg_id: string;
+  edge_type: EdgeType;
+  created_at: string;
+}
+
+export interface LabeledArgument extends BlindArgumentNode {
+  label: DungLabel;
+  round: number;
+  reason: string;
+  defeated_by_dependency: boolean;
+  superseded_by_id: string | null;
+  superseded_by_code: string | null;
+  attackers: string[]; // arg_ids attacking this node
+  resolved_premises: string[]; // active arg_ids this node depends on
+}
+
+export interface SolverStepChange {
+  arg_id: string;
+  code: string;
+  label: DungLabel;
+  reason: string;
+  defeated_by_dependency: boolean;
+}
+
+export interface SolverStep {
+  round: number;
+  summary: string;
+  changes: SolverStepChange[];
+}
+
+export interface VerdictSummary {
+  verdict: TrialVerdict;
+  core_in: number;
+  core_out: number;
+  core_undecided: number;
+  total_claims_in: number;
+  total_claims_out: number;
+  total_claims_undecided: number;
+  narrowed_count: number;
+  attack_count: number;
+  cycle_count: number;
+}
+
+export interface PaperTrialResult {
+  paper_id: string;
+  nodes: LabeledArgument[];
+  edges: ArgumentEdge[];
+  steps: SolverStep[];
+  cycles: string[][]; // cycles of arg codes, e.g. [['A2', 'R1']]
+  cycle_arg_ids: string[][]; // cycles of arg_ids
+  summary: VerdictSummary;
+  verdict: TrialVerdict;
+  rounds: number;
 }
 
 export interface Publication {
@@ -88,8 +176,9 @@ export interface Publication {
   doi_string: string;
   published_at: string;
   prev_block_hash: string;
+  verdict_digest: string;
+  verdict_summary: VerdictSummary;
   record_hash: string;
-  // Joined paper
   paper?: Paper;
 }
 
@@ -108,52 +197,17 @@ export interface BlindReviewerPaper {
   double_blind_active: boolean;
   assignment_id?: string;
   assignment_status?: AssignmentStatus;
-  existing_review?: Review;
-}
-
-export interface CalibratedScore {
-  paper_id: string;
-  paper_title: string;
-  track_name: string;
-  reviewer_id: string;
-  reviewer_name: string;
-  review_id: string;
-  originality_score: number;
-  technical_score: number;
-  clarity_score: number;
-  raw_weighted_score: number;
-  reviewer_mean: number;
-  reviewer_stddev: number;
-  reviewer_review_count: number;
-  z_score: number;
-  calibrated_score: number;
-  reviewer_tendency: 'HARSH' | 'LENIENT' | 'MODERATE';
-  written_feedback: string;
-  review_submitted_at: string;
-}
-
-export interface PaperScoreSummary {
-  paper_id: string;
-  paper_title: string;
-  track_name: string;
-  review_count: number;
-  avg_raw_score: number;
-  avg_calibrated_score: number;
-  score_variance: number;
-  min_raw: number;
-  max_raw: number;
-  high_variance_alert: boolean;
 }
 
 export interface TrackAnalytics {
   track_id: string;
   track_name: string;
-  min_score_threshold: number;
   total_papers: number;
   submitted_count: number;
   under_review_count: number;
   rebuttal_count: number;
   accepted_count: number;
+  qualified_count: number;
   rejected_count: number;
   published_count: number;
   acceptance_rate_pct: number | null;

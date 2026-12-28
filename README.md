@@ -1,150 +1,65 @@
-# Academic Peer-Review & Publication Management System
-**"Database-Enforced Academic Integrity"**
+# Scholarly — Formal Claim-Trial Peer-Review & Publication System
+**"Kill 1–10 Numeric Scores · Database-Enforced Academic Integrity via Dung's Argumentation Theory"**
 
-> Built with **Next.js (App Router, TypeScript)**, **Tailwind CSS**, and **Supabase (PostgreSQL + Supabase Storage)**.
+> Built with **Next.js 15 (App Router, TypeScript)**, **Tailwind CSS**, and **PostgreSQL / Supabase**.
 
 ---
-## 🚀 Running the Project Locally
 
-### 1. Install Dependencies
+## Why This Project Is Different
+
+Traditional peer-review systems collapse complex scientific truth into meaningless `1–10` sliders and binary `Accept / Reject` stamps. **Scholarly** replaces numeric scoring entirely with a **Formal Claim-Trial Engine** rooted in **Phan Minh Dung's Abstract Argumentation Framework (1995)**:
+
+1. **Atomic Claims Instead of Scores** — Authors register falsifiable claims (`C1`, `C2`, `C3`…) and logical dependencies (`C3 DEPENDS_ON C1`) at submission time.
+2. **Structured Attacks & Domino Collapse** — Reviewers file typed, falsifiable attacks (`SCOPE_OVERREACH`, `COUNTER_EXAMPLE`, `MATH_FLAW`, `STALE_BASELINE`, etc.) targeting specific claims. If a prerequisite claim falls (`OUT`), dependent claims **domino-collapse automatically**.
+3. **Scope Narrowing Instead of Hand-Waving** — Authors can **Rebut**, **Concede**, or **Narrow** a defeated broad claim (`C1 → C1'`). Narrowing resolves dependent premises dynamically—rescuing downstream claims without hiding the original defeat!
+4. **Caminada Grounded Semantics (Fixed-Point Solver)** — Implemented in both [`src/lib/dung.ts`](file:///c:/All%20projects/DBMS/src/lib/dung.ts) and PostgreSQL PL/pgSQL (`compute_grounded_labeling()` in [`supabase/schema.sql`](file:///c:/All%20projects/DBMS/supabase/schema.sql)). Deterministically labels every argument **`IN`**, **`OUT`**, **`UNDECIDED`**, or **`SUPERSEDED`**—with a live **step-by-step animated playback**.
+5. **Mutual-Attack Cycle Adjudication** — Deadlocked attack cycles (`A2 ↔ R1`) become `UNDECIDED` and **block publication** until a Track Chair inserts a tie-breaking `RULING` node.
+6. **Verdict-Anchored Hash Chain** — Every published paper stores a **Qualified Truth Graph** whose SHA-256 `verdict_digest` is chained right alongside `file_hash` in the publication ledger. Mutating a claim post-publication immediately breaks `Verify Chain`!
+
+Retained DBMS integrity pillars:
+- **COI Guard Trigger (`trg_coi_guard`)**: blocks self-review, institutional conflicts, and tit-for-tat review rings.
+- **Double-Blind SQL Views (`blind_reviewer_papers` & `blind_paper_arguments`)**: physically strip `author_id` and mask names on both manuscripts and Claim-Trial nodes.
+- **SHA-256 Deduplication (`UNIQUE(file_hash)`) + `pg_trgm` title similarity warnings**.
+
+---
+
+## Running Locally
+
 ```bash
 pnpm install
-```
-
-### 2. Start the Development Server
-```bash
 pnpm run dev
 ```
-Open **[http://localhost:3000](http://localhost:3000)** in your browser.
 
-*(Note: The application has a built-in PostgreSQL engine simulation that runs out-of-the-box with all sample data and triggers loaded. No external setup is required to run the demo!)*
+Open **[http://localhost:3000](http://localhost:3000)**.
 
----
-
-## 💡 What is this Website? (The Simple Explanation)
-
-If you have never seen an academic publishing system before, think of it like this:
-
-In universities and scientific journals (like *Nature*, *IEEE*, or *ACM*), researchers write scientific papers. Before a paper gets published to the world, it goes through a strict process called **Peer Review**:
-
-1. **Authors** write and submit a research paper.
-2. **Reviewers** (other expert professors/scientists) read the paper and score it (`Originality`, `Technical Rigor`, `Clarity`). To be fair, reviewers must **not** know who wrote the paper (this is called **Double-Blind Review**).
-3. **The Track Chair (Admin / Editor-in-Chief)** oversees the process. They make sure reviewers don't have a conflict of interest (e.g. grading their own paper or a colleague from their same university). They also adjust for harsh vs. lenient graders and decide which papers get published.
-4. **The Publication Ledger** is the public scientific archive. Once a paper is published, it gets a permanent DOI (digital identifier) and is locked forever so nobody can tamper with it or plagiarize it.
-
-### Why is this project special? ("Database-Enforced Academic Integrity")
-In standard web applications, checks are written in simple frontend JavaScript (which anyone can bypass using browser DevTools or API calls).
-
-In **this system**, every critical rule is natively enforced **inside the PostgreSQL database** using:
-- **Triggers** that automatically block illegal actions (like reviewing your own paper or submitting duplicate files).
-- **SQL Views** that physically scrub author names before data is sent across the network.
-- **Window Functions** that calculate statistical Z-scores to balance harsh vs. lenient reviewers.
-- **`pgcrypto` Hash-Chains** that link published papers together like a mini-blockchain to prove nothing was secretly edited.
+*(Runs out-of-the-box with an in-browser engine mirroring `supabase/schema.sql` and seeded with 5 live Claim-Trial scenarios.)*
 
 ---
 
-## 🎬 5-Minute Demonstration Guide (How to Present This to Others)
+## 3-Minute Demo Script (Showstopper Walkthrough)
 
-Follow this exact walkthrough when demonstrating the project to professors, evaluators, or colleagues.
+1. **Public Ledger (`/ledger`) — Qualified Truth Graphs & Verdict Tamper Detection**
+   - Point out **Paper #1 (Sparse Attention)** is published as **`Qualified Accept`** (`3 IN · 1 OUT · 1 Narrowed`), while **Paper #2 (CausalDB)** is **`Full Accept`** (`3 IN`).
+   - Click **"View Truth Graph"** on Sparse Attention to show the scoped claim `C3 → C3'` and defeated `C4`.
+   - Click **"Verify Chain"** → green banner confirming both PDF hashes and **`verdict_digest`** are intact.
+   - Click **"Tamper Claim"** → click **"Verify Chain"** again → red alert catches **`verdict_digest mismatch`**, then click **Reset**.
 
-### 🌟 Act 0: The Setup (10 Seconds)
-1. Open the website: `http://localhost:3000`.
-2. Point out the clean layout:
-   - **Left Sidebar**: 4 workspaces (**Publications**, **Author Portal**, **Reviewer Workspace**, **Chair Dashboard**).
-   - **Bottom of Sidebar**: The **"Switch Persona"** box. Explain: *"In a real system, different users log in with different accounts. For this demo, we have a quick persona switcher so we can see the app through the eyes of an Author, a Reviewer, and the Track Chair."*
+2. **Live Domino Collapse & Resurrection (`/reviewer` → `/author`)**
+   - Switch persona to **Author → Amara Okonkwo** and open **Author Portal → Paper #3 (ARIA-Chart) → Open Claim Trial**.
+   - Click **"Play Trace"** on the graph: watch `A1` defeat `C1` in Round 2, then **watch `C3` domino-collapse to `OUT` in Round 3** (`Rejected`).
+   - Click **"Narrow Scope"** on `C1` (e.g., restricting the 62% gain to static bar/line charts) → commit → watch **`C1'` become `IN` AND `C3` automatically resurrect**, flipping the paper live from **`Rejected` → `Qualified Accept`**!
+   - Switch to **Reviewer → Priya Sharma** and click **"Inspect DB Payload"** to prove `blind_paper_arguments` strips author identities at the view layer.
 
----
-
-### 🌟 Act 1: The Public Publication Ledger (`/ledger`)
-*Goal: Show the public scientific journal and how cryptographic tamper-proofing works.*
-
-1. Click on **Publications** in the left sidebar.
-2. **What to say:** *"This is the public archive of published papers, with verified DOIs, abstracts, and publication dates."*
-3. Click the green **"Verify Chain"** button at the top right.
-   - **Point out:** A green banner appears saying `✓ Chain intact · 2 records cryptographically verified`.
-   - **Explain:** *"Under the hood, PostgreSQL uses pgcrypto to hash-chain each publication using SHA-256. If any record in the database is modified or tampered with, the cryptographic chain breaks."*
-4. Click the small **"Test Tamper"** button, then click **"Verify Chain"** again.
-   - **Point out:** The banner instantly turns red with an integrity alert: `Alert: 1 tampered record(s) detected!`.
-   - **Explain:** *"The database caught that Block #1 was altered. Now click 'Reset' to restore the valid chain."*
+3. **Cycle Deadlock & Chair Adjudication (`/chair`)**
+   - Switch persona to **Chair → Elena Vasquez**.
+   - Click **"Self-Review"**, **"Same Institution"**, and **"Review Ring"** to demonstrate `trg_coi_guard`.
+   - On **Paper #4 (FedGMR)**, point out the **`Cycle Deadlock (A2 ↔ R1)`** blocking **`Publish Verdict`**.
+   - Click **"Uphold R1 (Defeat A2)"** (or vice versa) to insert a Chair `RULING` node `G1` → watch the deadlock snap out of `UNDECIDED` and unlock **`Publish Verdict`**!
 
 ---
 
-### 🌟 Act 2: The Author Portal & Deduplication (`/author`)
-*Goal: Show how authors submit papers and how the database blocks duplicate files and plagiarism.*
+## Connecting to Live Supabase (Optional)
 
-1. Switch persona to **Author** at the bottom left (select **Amara Okonkwo** or **Liang Chen**).
-2. Click **Author Portal** in the sidebar.
-3. Click the small **"Sample"** button at the top of the form.
-   - **Point out:** The form automatically fills with sample paper text, and the file upload box computes a **SHA-256 cryptographic fingerprint** in the browser.
-4. Click **"Submit Manuscript"**.
-   - **Point out:** A green success notification pops up, and the paper appears in "Your Submissions" with status `Submitted`.
-5. Now, test duplicate rejection: Click the red **"Duplicate"** sample button, then click **"Submit Manuscript"**.
-   - **Point out:** The database immediately throws a red PostgreSQL error: `UNIQUE(file_hash) violation`.
-   - **Explain:** *"Because file hashes are enforced UNIQUE at the database level, no author can ever re-submit the exact same PDF or plagiarize existing manuscripts."*
-6. Click **"Rebuttal"** on any paper in your submissions list (e.g. Paper #4).
-   - **Point out:** A threaded discussion opens showing replies between authors and reviewers with identities blinded (`Author (Blind)` vs `Reviewer #1`).
-
----
-
-### 🌟 Act 3: Reviewer Workspace & Double-Blind Shield (`/reviewer`)
-*Goal: Show how peer reviewers score papers without knowing who wrote them.*
-
-1. Switch persona to **Reviewer** at the bottom left (select **Priya Sharma**).
-2. Click **Reviewer Workspace** in the sidebar.
-3. **Point out:** Notice that for all papers, the author's name is completely masked as `████████`.
-4. Click the button at the top: **"Inspect DB Payload"**.
-   - **Explain:** *"Evaluators often ask: 'Are you just hiding the name with CSS?' This modal proves that the PostgreSQL SQL View `blind_reviewer_papers` actually sets `author_id: null` and strips names at the database layer. Even if a reviewer inspects network traffic, author identities do not exist in the payload!"*
-5. Close the modal. Click on any paper to open the workspace.
-   - **Left pane**: The simulated manuscript reader.
-   - **Right pane**: The multi-criteria scoring rubric (**Originality**, **Technical Rigor**, **Clarity**).
-6. Drag the sliders: point out how the **Weighted Score** updates in real-time `(40% Orig + 40% Tech + 20% Clarity)`.
-7. Type brief feedback and click **"Submit Review"**.
-
----
-
-### 🌟 Act 4: Chair Dashboard & Conflict of Interest Triggers (`/chair`)
-*Goal: Demonstrate the 3 database triggers and Reviewer Bias Calibration (Z-Score).*
-
-1. Switch persona to **Chair** at the bottom left (select **Elena Vasquez**).
-2. Click **Chair Dashboard** in the sidebar.
-3. **Show Conflict of Interest (COI) Triggers:**
-   - Under **Assign Reviewer**, explain: *"Before a reviewer is assigned, PostgreSQL trigger `trg_coi_guard` checks for 3 types of academic corruption:"*
-   - Click **"Self-Review"**: Red toast pops up: `COI_SELF_REVIEW: Reviewer cannot review their own paper`.
-   - Click **"Same Institution"**: Red toast pops up: `COI_INSTITUTIONAL: Reviewer shares affiliation (TUM) with author`.
-   - Click **"Review Ring"**: Red toast pops up: `COI_REVIEW_RING: Tit-for-tat detected — reviewer has a paper being reviewed by this author`.
-   - **Explain:** *"These are not frontend `if` statements—these are PostgreSQL trigger exceptions that protect academic fairness."*
-4. **Show Reviewer Bias Calibration (Novelty 1):**
-   - Scroll to the **Reviewer Scores & Bias Calibration** table.
-   - **Point out:** Priya Sharma is flagged as a **"harsh"** reviewer (average scores ~4.0), while Marcus Weber is flagged as **"lenient"** (average scores ~8.0).
-   - **Explain:** *"Using PostgreSQL Window Functions (`AVG() OVER` and `STDDEV() OVER`), the database calculates a statistical Z-Score for each reviewer. It normalizes their grades into a calibrated 1–10 score so that a paper assigned to a harsh grader is not unfairly penalized!"*
-5. **Show Publication to Ledger (Novelty 2):**
-   - Scroll to **Decisions & Publication Promotion**.
-   - Click **"Publish to Ledger"** on an accepted paper.
-   - Navigate back to **Publications**: point out that the newly published paper is now chained into the immutable ledger with a fresh DOI!
-
----
-
-## 🛠️ Technology Stack
-
-| Layer | Technology | Purpose |
-| :--- | :--- | :--- |
-| **Framework** | Next.js 15 (App Router, TypeScript) | Modern server/client rendering and routing |
-| **Styling** | Tailwind CSS | Editorial journal visual design system |
-| **Database** | PostgreSQL / Supabase | Relational schema, triggers, views, RLS |
-| **Crypto** | `pgcrypto` + Web Crypto API | SHA-256 deduplication and hash-chain ledger |
-| **Similarity** | `pg_trgm` | Trigram fuzzy title matching for self-plagiarism alerts |
-| **Icons** | Lucide React | Clean, modern iconography |
-
----
-
-## 🌐 Connecting to a Live Supabase Project (Optional)
-
-1. Create a project at [supabase.com](https://supabase.com).
-2. Go to the **SQL Editor** in your Supabase dashboard and run [supabase/schema.sql](file:///c:/All%20projects/DBMS/supabase/schema.sql).
-3. Then run [supabase/seed.sql](file:///c:/All%20projects/DBMS/supabase/seed.sql) to load initial data.
-4. Copy `.env.example` to `.env.local`:
-   ```env
-   NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key-here
-   ```
-5. Restart `pnpm run dev`.
+1. Run [`supabase/schema.sql`](file:///c:/All%20projects/DBMS/supabase/schema.sql) in Supabase SQL Editor.
+2. Run [`supabase/seed.sql`](file:///c:/All%20projects/DBMS/supabase/seed.sql) to load the synchronized Claim-Trial seed data.
+3. Configure `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local`.

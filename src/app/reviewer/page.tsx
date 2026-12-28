@@ -1,83 +1,51 @@
 'use client';
 
-import { useState } from 'react';
-import {
-  FileText,
-  CheckCircle,
-  ChevronLeft,
-  ChevronRight,
-  Database,
-  Sliders,
-  MessageSquare,
-} from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Database, FileText, GitBranch } from 'lucide-react';
 import { useAcademic } from '@/lib/store';
+import { getVerdictMeta } from '@/lib/dung';
 import { RawPayloadModal } from '@/components/RawPayloadModal';
-import { RebuttalThread } from '@/components/RebuttalThread';
+import { ClaimTrialPanel } from '@/components/ClaimTrialPanel';
 import { BlindReviewerPaper } from '@/types/database';
 
 export default function ReviewerWorkspace() {
-  const { currentUser, getBlindReviewerPapers, submitReview } = useAcademic();
+  const { currentUser, getBlindReviewerPapers, getPaperTrialResult } = useAcademic();
   const assignedPapers = getBlindReviewerPapers();
 
-  const [selectedPaper, setSelectedPaper] = useState<BlindReviewerPaper | null>(
-    assignedPapers[0] || null
-  );
-
+  const [selectedPaperId, setSelectedPaperId] = useState<string>(assignedPapers[0]?.paper_id || '');
   const [isInspectorOpen, setIsInspectorOpen] = useState(false);
-  const [originality, setOriginality] = useState(7);
-  const [technical, setTechnical] = useState(8);
-  const [clarity, setClarity] = useState(8);
-  const [feedback, setFeedback] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [activeTab, setActiveTab] = useState<'rubric' | 'rebuttal'>('rubric');
+  const [activeTab, setActiveTab] = useState<'trial' | 'manuscript'>('trial');
 
-  const [currentPage, setCurrentPage] = useState(1);
-  const totalPages = 4;
-
-  const isCompleted = selectedPaper?.assignment_status === 'COMPLETED';
-  const weightedScore = Number((originality * 0.4 + technical * 0.4 + clarity * 0.2).toFixed(2));
-
-  const handleReviewSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!selectedPaper?.assignment_id || feedback.length < 10) return;
-
-    setIsSubmitting(true);
-    try {
-      await submitReview({
-        assignment_id: selectedPaper.assignment_id,
-        originality_score: originality,
-        technical_score: technical,
-        clarity_score: clarity,
-        written_feedback: feedback.trim(),
-      });
-      const updated = getBlindReviewerPapers().find((p) => p.paper_id === selectedPaper.paper_id);
-      if (updated) setSelectedPaper(updated);
-    } finally {
-      setIsSubmitting(false);
+  useEffect(() => {
+    if (!assignedPapers.some((p) => p.paper_id === selectedPaperId)) {
+      setSelectedPaperId(assignedPapers[0]?.paper_id || '');
     }
-  };
+  }, [currentUser.user_id, assignedPapers, selectedPaperId]);
+
+  const selectedPaper: BlindReviewerPaper | null =
+    assignedPapers.find((p) => p.paper_id === selectedPaperId) || null;
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
-      {/* Header */}
-      <div className="border-b border-[#E2E8F0] pb-4 flex items-center justify-between">
+      <div className="border-b border-[#E2E8F0] pb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-2xl font-semibold text-[#0F172A] tracking-tight">
               Reviewer Workspace
             </h1>
             <span className="badge-double-blind text-[10px] px-2 py-0.5 rounded font-medium">
-              Double-Blind Active
+              Double-Blind Claim Trial
             </span>
           </div>
           <p className="text-xs text-[#64748B] mt-0.5">
-            Author identities are masked. Review manuscripts and submit grading scores.
+            No 1–10 scores. Challenge specific claims with formal, falsifiable attacks under Dung&apos;s argumentation semantics.
           </p>
         </div>
 
         <button
           onClick={() => setIsInspectorOpen(true)}
-          className="text-xs text-[#475569] hover:text-[#0F172A] border border-[#CBD5E1] bg-white px-2.5 py-1.5 rounded-md flex items-center gap-1.5 transition-colors"
+          disabled={!selectedPaper}
+          className="text-xs text-[#475569] hover:text-[#0F172A] border border-[#CBD5E1] bg-white px-2.5 py-1.5 rounded-md flex items-center gap-1.5 transition-colors disabled:opacity-50"
         >
           <Database className="w-3.5 h-3.5 text-indigo-600" />
           <span>Inspect DB Payload</span>
@@ -85,7 +53,7 @@ export default function ReviewerWorkspace() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left Column: Assigned Papers */}
+        {/* Left: Assigned Papers */}
         <div className="lg:col-span-4 bg-white rounded-lg border border-[#E2E8F0] overflow-hidden">
           <div className="p-3 border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold text-[#0F172A]">
             Assigned Papers ({assignedPapers.length})
@@ -94,49 +62,38 @@ export default function ReviewerWorkspace() {
           <div className="divide-y divide-[#E2E8F0]">
             {assignedPapers.length === 0 ? (
               <div className="p-6 text-center text-xs text-[#94A3B8]">
-                No papers assigned to you.
+                No papers assigned to {currentUser.first_name} {currentUser.last_name}. Switch persona to Reviewer (Priya Sharma or Marcus Weber).
               </div>
             ) : (
               assignedPapers.map((paper) => {
                 const isSelected = selectedPaper?.paper_id === paper.paper_id;
-                const isDone = paper.assignment_status === 'COMPLETED';
+                const trial = getPaperTrialResult(paper.paper_id);
+                const verdictMeta = getVerdictMeta(trial.verdict);
 
                 return (
                   <div
                     key={paper.paper_id}
-                    onClick={() => {
-                      setSelectedPaper(paper);
-                      if (paper.existing_review) {
-                        setOriginality(paper.existing_review.originality_score);
-                        setTechnical(paper.existing_review.technical_score);
-                        setClarity(paper.existing_review.clarity_score);
-                        setFeedback(paper.existing_review.written_feedback);
-                      } else {
-                        setOriginality(7);
-                        setTechnical(8);
-                        setClarity(8);
-                        setFeedback('');
-                      }
-                    }}
+                    onClick={() => setSelectedPaperId(paper.paper_id)}
                     className={`p-3.5 cursor-pointer text-xs transition-colors ${
                       isSelected ? 'bg-indigo-50/50 border-l-4 border-indigo-600' : 'hover:bg-[#F8FAFC]'
                     }`}
                   >
-                    <div className="flex items-center justify-between mb-1 text-[11px]">
-                      <span className="text-[#64748B]">{paper.track_name}</span>
-                      {isDone ? (
-                        <span className="text-emerald-700 font-medium">Reviewed</span>
-                      ) : (
-                        <span className="text-amber-700 font-medium">Pending</span>
-                      )}
+                    <div className="flex items-center justify-between gap-2 mb-1 text-[10px]">
+                      <span className="text-[#64748B] truncate">{paper.track_name}</span>
+                      <span className={`px-1.5 py-0.5 rounded font-semibold shrink-0 ${verdictMeta.className}`}>
+                        {verdictMeta.shortLabel}
+                      </span>
                     </div>
 
                     <h3 className="font-editorial text-sm font-semibold text-[#0F172A] leading-snug line-clamp-2">
                       {paper.title}
                     </h3>
 
-                    <div className="mt-1.5 text-[10px] text-[#94A3B8]">
-                      Author: <span className="text-slate-400">████████ (Masked)</span>
+                    <div className="mt-1.5 flex items-center justify-between text-[10px] text-[#94A3B8]">
+                      <span>Author: ████████</span>
+                      <span className="font-mono text-[#64748B]">
+                        {trial.summary.core_in} IN / {trial.summary.core_out} OUT · {trial.summary.attack_count} Atk
+                      </span>
                     </div>
                   </div>
                 );
@@ -145,180 +102,67 @@ export default function ReviewerWorkspace() {
           </div>
         </div>
 
-        {/* Right Column: Split Reader & Rubric */}
-        {selectedPaper && (
-          <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Left Pane: Simple Manuscript Reader */}
-            <div className="bg-white rounded-lg border border-[#E2E8F0] p-4 flex flex-col justify-between h-[520px]">
-              <div>
-                <div className="flex items-center justify-between text-xs text-[#64748B] border-b border-[#F1F5F9] pb-2 mb-3">
-                  <span className="font-medium text-[#0F172A]">Manuscript</span>
-                  <div className="flex items-center gap-1 font-mono text-[11px]">
-                    <button
-                      disabled={currentPage <= 1}
-                      onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                      className="px-1 disabled:opacity-30"
-                    >
-                      <ChevronLeft className="w-3.5 h-3.5" />
-                    </button>
-                    <span>{currentPage} / {totalPages}</span>
-                    <button
-                      disabled={currentPage >= totalPages}
-                      onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                      className="px-1 disabled:opacity-30"
-                    >
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </button>
+        {/* Right: Claim-Trial Graph + Attack Composer (no sliders!) */}
+        <div className="lg:col-span-8 space-y-4">
+          {selectedPaper ? (
+            <div className="bg-white rounded-lg border border-[#E2E8F0] p-4 space-y-4">
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#F1F5F9] pb-3">
+                <div className="min-w-0">
+                  <h2 className="font-editorial text-lg font-semibold text-[#0F172A] leading-snug">
+                    {selectedPaper.title}
+                  </h2>
+                  <div className="text-[11px] text-[#64748B] mt-0.5">
+                    {selectedPaper.track_name} · Author: <span className="font-mono">{selectedPaper.author_name}</span>
                   </div>
                 </div>
 
-                <h3 className="font-editorial text-base font-semibold text-[#0F172A] leading-snug mb-2">
-                  {selectedPaper.title}
-                </h3>
-
-                <div className="p-3 bg-slate-50 rounded text-xs text-[#475569] leading-relaxed mb-3">
-                  <span className="font-semibold text-[#0F172A] block text-[11px] mb-1">Abstract</span>
-                  {selectedPaper.abstract}
+                <div className="flex items-center gap-1 bg-[#F8FAFC] border border-[#E2E8F0] rounded p-0.5 text-[11px] shrink-0">
+                  <button
+                    onClick={() => setActiveTab('trial')}
+                    className={`px-2.5 py-1 rounded flex items-center gap-1 font-medium transition-colors ${
+                      activeTab === 'trial'
+                        ? 'bg-[#0F172A] text-white'
+                        : 'text-[#64748B] hover:text-[#0F172A]'
+                    }`}
+                  >
+                    <GitBranch className="w-3 h-3" />
+                    Claim Trial
+                  </button>
+                  <button
+                    onClick={() => setActiveTab('manuscript')}
+                    className={`px-2.5 py-1 rounded flex items-center gap-1 font-medium transition-colors ${
+                      activeTab === 'manuscript'
+                        ? 'bg-[#0F172A] text-white'
+                        : 'text-[#64748B] hover:text-[#0F172A]'
+                    }`}
+                  >
+                    <FileText className="w-3 h-3" />
+                    Abstract
+                  </button>
                 </div>
-
-                <div className="text-xs text-[#475569] space-y-2 leading-relaxed">
-                  <p className="font-medium text-[#0F172A]">1. Introduction</p>
-                  <p>
-                    This research investigates computational boundaries and empirical efficiency across distributed benchmarks.
-                  </p>
-                </div>
               </div>
 
-              <div className="pt-2 border-t border-[#F1F5F9] text-[10px] text-[#94A3B8]">
-                Double-blind view active · Author identity omitted
-              </div>
-            </div>
-
-            {/* Right Pane: Simple Rubric */}
-            <div className="bg-white rounded-lg border border-[#E2E8F0] p-4 flex flex-col h-[520px]">
-              {/* Tab Header */}
-              <div className="flex border-b border-[#E2E8F0] pb-2 mb-3 gap-2">
-                <button
-                  onClick={() => setActiveTab('rubric')}
-                  className={`text-xs font-medium pb-1 border-b-2 transition-colors ${
-                    activeTab === 'rubric'
-                      ? 'border-[#0F172A] text-[#0F172A]'
-                      : 'border-transparent text-[#64748B]'
-                  }`}
-                >
-                  Scoring Rubric
-                </button>
-                <button
-                  onClick={() => setActiveTab('rebuttal')}
-                  className={`text-xs font-medium pb-1 border-b-2 transition-colors ${
-                    activeTab === 'rebuttal'
-                      ? 'border-[#0F172A] text-[#0F172A]'
-                      : 'border-transparent text-[#64748B]'
-                  }`}
-                >
-                  Rebuttal Thread
-                </button>
-              </div>
-
-              {activeTab === 'rubric' ? (
-                <form onSubmit={handleReviewSubmit} className="flex-1 flex flex-col justify-between text-xs">
-                  <div className="space-y-3">
-                    {/* Originality */}
-                    <div>
-                      <div className="flex justify-between text-[11px] font-medium mb-1">
-                        <span>Originality (40%)</span>
-                        <span className="font-bold text-[#2563EB]">{originality}/10</span>
-                      </div>
-                      <input
-                        type="range"
-                        min="1"
-                        max="10"
-                        disabled={isCompleted}
-                        value={originality}
-                        onChange={(e) => setOriginality(Number(e.target.value))}
-                        className="w-full accent-[#2563EB]"
-                      />
-                    </div>
-
-                    {/* Technical */}
-                    <div>
-                      <div className="flex justify-between text-[11px] font-medium mb-1">
-                        <span>Technical Rigor (40%)</span>
-                        <span className="font-bold text-[#2563EB]">{technical}/10</span>
-                      </div>
-                      <input
-                        type="range"
-                        min="1"
-                        max="10"
-                        disabled={isCompleted}
-                        value={technical}
-                        onChange={(e) => setTechnical(Number(e.target.value))}
-                        className="w-full accent-[#2563EB]"
-                      />
-                    </div>
-
-                    {/* Clarity */}
-                    <div>
-                      <div className="flex justify-between text-[11px] font-medium mb-1">
-                        <span>Clarity (20%)</span>
-                        <span className="font-bold text-[#2563EB]">{clarity}/10</span>
-                      </div>
-                      <input
-                        type="range"
-                        min="1"
-                        max="10"
-                        disabled={isCompleted}
-                        value={clarity}
-                        onChange={(e) => setClarity(Number(e.target.value))}
-                        className="w-full accent-[#2563EB]"
-                      />
-                    </div>
-
-                    {/* Weighted Score */}
-                    <div className="p-2 bg-slate-50 rounded flex justify-between items-center text-xs">
-                      <span className="text-[#64748B]">Weighted Score:</span>
-                      <span className="font-bold text-sm text-[#0F172A]">{weightedScore} / 10</span>
-                    </div>
-
-                    {/* Feedback */}
-                    <div>
-                      <label className="block font-medium mb-1 text-[11px]">Written Feedback</label>
-                      <textarea
-                        rows={3}
-                        required
-                        disabled={isCompleted}
-                        value={feedback}
-                        onChange={(e) => setFeedback(e.target.value)}
-                        placeholder="Constructive feedback for the authors..."
-                        className="w-full p-2 rounded border border-[#CBD5E1] focus:outline-none focus:ring-1 focus:ring-[#2563EB] resize-none text-xs"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="pt-2 border-t border-[#F1F5F9] mt-2">
-                    {isCompleted ? (
-                      <div className="text-center text-emerald-700 font-medium py-1">
-                        ✓ Review Submitted
-                      </div>
-                    ) : (
-                      <button
-                        type="submit"
-                        disabled={isSubmitting || feedback.length < 10}
-                        className="w-full py-2 bg-[#0F172A] hover:bg-slate-800 text-white rounded font-medium disabled:opacity-50 transition-colors"
-                      >
-                        {isSubmitting ? 'Submitting...' : 'Submit Review'}
-                      </button>
-                    )}
-                  </div>
-                </form>
+              {activeTab === 'trial' ? (
+                <ClaimTrialPanel
+                  paperId={selectedPaper.paper_id}
+                  mode={selectedPaper.status === 'PUBLISHED' ? 'readonly' : 'reviewer'}
+                />
               ) : (
-                <div className="overflow-y-auto flex-1">
-                  <RebuttalThread paperId={selectedPaper.paper_id} />
+                <div className="p-4 bg-[#F8FAFC] rounded-lg border border-[#E2E8F0] space-y-2 text-xs text-[#334155] leading-relaxed">
+                  <div className="font-semibold text-[#0F172A]">Abstract</div>
+                  <p>{selectedPaper.abstract}</p>
+                  <div className="pt-2 text-[10px] font-mono text-[#94A3B8]">
+                    Double-blind active · Author identity omitted at SQL view layer (blind_reviewer_papers)
+                  </div>
                 </div>
               )}
             </div>
-          </div>
-        )}
+          ) : (
+            <div className="bg-white rounded-lg border border-[#E2E8F0] p-12 text-center text-xs text-[#94A3B8]">
+              Select an assigned manuscript to inspect and prosecute its Claim-Trial graph.
+            </div>
+          )}
+        </div>
       </div>
 
       <RawPayloadModal

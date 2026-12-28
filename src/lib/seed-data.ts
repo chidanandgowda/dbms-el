@@ -1,4 +1,12 @@
-import { User, Track, Paper, ReviewAssignment, Review, RebuttalComment, Publication } from '@/types/database';
+import {
+  User,
+  Track,
+  Paper,
+  ReviewAssignment,
+  ArgumentNode,
+  ArgumentEdge,
+  Publication,
+} from '@/types/database';
 
 export const INITIAL_USERS: User[] = [
   {
@@ -142,196 +150,544 @@ export const INITIAL_PAPERS: Paper[] = [
 ];
 
 export const INITIAL_ASSIGNMENTS: ReviewAssignment[] = [
-  // Paper 1
+  // Paper 1 (Published — Qualified Accept)
   {
     assignment_id: 'f0000000-0000-0000-0000-000000000001',
     paper_id: 'e0000000-0000-0000-0000-000000000001',
-    reviewer_id: 'b0000000-0000-0000-0000-000000000001', // Priya (ETH)
+    reviewer_id: 'b0000000-0000-0000-0000-000000000001',
     assigned_at: '2025-06-20T10:00:00Z',
     status: 'COMPLETED',
   },
   {
     assignment_id: 'f0000000-0000-0000-0000-000000000002',
     paper_id: 'e0000000-0000-0000-0000-000000000001',
-    reviewer_id: 'b0000000-0000-0000-0000-000000000002', // Marcus (TUM)
+    reviewer_id: 'b0000000-0000-0000-0000-000000000002',
     assigned_at: '2025-06-20T10:05:00Z',
     status: 'COMPLETED',
   },
-  // Paper 2
+  // Paper 2 (Published — Full Accept)
   {
     assignment_id: 'f0000000-0000-0000-0000-000000000003',
     paper_id: 'e0000000-0000-0000-0000-000000000002',
-    reviewer_id: 'b0000000-0000-0000-0000-000000000001', // Priya
+    reviewer_id: 'b0000000-0000-0000-0000-000000000001',
     assigned_at: '2025-06-05T09:00:00Z',
     status: 'COMPLETED',
   },
   {
     assignment_id: 'f0000000-0000-0000-0000-000000000004',
     paper_id: 'e0000000-0000-0000-0000-000000000002',
-    reviewer_id: 'b0000000-0000-0000-0000-000000000002', // Marcus
+    reviewer_id: 'b0000000-0000-0000-0000-000000000002',
     assigned_at: '2025-06-05T09:05:00Z',
     status: 'COMPLETED',
   },
-  // Paper 3
+  // Paper 3 (Under Review — Live Domino Collapse!)
   {
     assignment_id: 'f0000000-0000-0000-0000-000000000005',
     paper_id: 'e0000000-0000-0000-0000-000000000003',
-    reviewer_id: 'b0000000-0000-0000-0000-000000000001', // Priya
+    reviewer_id: 'b0000000-0000-0000-0000-000000000001',
     assigned_at: '2025-08-20T14:00:00Z',
     status: 'ASSIGNED',
   },
   {
     assignment_id: 'f0000000-0000-0000-0000-000000000006',
     paper_id: 'e0000000-0000-0000-0000-000000000003',
-    reviewer_id: 'b0000000-0000-0000-0000-000000000002', // Marcus
+    reviewer_id: 'b0000000-0000-0000-0000-000000000002',
     assigned_at: '2025-08-20T14:05:00Z',
     status: 'ASSIGNED',
   },
-  // Paper 4
+  // Paper 4 (Rebuttal — Live UNDECIDED Cycle Deadlock!)
   {
     assignment_id: 'f0000000-0000-0000-0000-000000000007',
     paper_id: 'e0000000-0000-0000-0000-000000000004',
-    reviewer_id: 'b0000000-0000-0000-0000-000000000001', // Priya
+    reviewer_id: 'b0000000-0000-0000-0000-000000000001',
     assigned_at: '2025-07-30T10:00:00Z',
     status: 'COMPLETED',
   },
   {
     assignment_id: 'f0000000-0000-0000-0000-000000000008',
     paper_id: 'e0000000-0000-0000-0000-000000000004',
-    reviewer_id: 'b0000000-0000-0000-0000-000000000002', // Marcus
+    reviewer_id: 'b0000000-0000-0000-0000-000000000002',
     assigned_at: '2025-07-30T10:05:00Z',
     status: 'COMPLETED',
   },
 ];
 
-export const INITIAL_REVIEWS: Review[] = [
-  // Paper 1
+// ─── Formal Claim-Trial Argument Graphs ──────────────────────────────────────
+export const INITIAL_ARGUMENTS: ArgumentNode[] = [
+  // ═══ Paper 1: Sparse Attention (Qualified Accept — 2 core IN, 1 narrowed IN, 1 peripheral OUT) ═══
   {
-    review_id: 'aa000000-0000-0000-0000-000000000001',
-    assignment_id: 'f0000000-0000-0000-0000-000000000001',
-    originality_score: 5,
-    technical_score: 5,
-    clarity_score: 4,
-    written_feedback: 'The sparse attention mechanism shows incremental improvement over existing locality-sensitive hashing approaches. While the 94% memory reduction claim is supported by experiments, the genomic-specific evaluation limits generalizability. The ablation study methodology is acceptable but would benefit from cross-domain benchmarks. Writing is dense in places; Section 4.2 needs restructuring.',
-    submitted_at: '2025-07-01T11:00:00Z',
+    arg_id: '11000000-0000-0000-0000-000000000101',
+    paper_id: 'e0000000-0000-0000-0000-000000000001',
+    author_user_id: 'a0000000-0000-0000-0000-000000000001',
+    kind: 'CLAIM',
+    category: null,
+    code: 'C1',
+    body: 'LSH sparse attention reduces peak memory footprint by 94% on GenomeBench-2025.',
+    is_core: true,
+    narrowed_from_id: null,
+    created_at: '2025-06-15T14:22:10Z',
   },
   {
-    review_id: 'aa000000-0000-0000-0000-000000000002',
-    assignment_id: 'f0000000-0000-0000-0000-000000000002',
-    originality_score: 9,
-    technical_score: 8,
-    clarity_score: 9,
-    written_feedback: 'Excellent contribution to efficient attention mechanisms. The marriage of LSH with multi-head attention is elegant and well-motivated. Experimental results on GenomeBench-2025 are compelling. The paper is exceptionally well-written and clearly structured. Minor suggestion: include wall-clock training time comparisons alongside the FLOP analysis.',
-    submitted_at: '2025-07-02T15:30:00Z',
-  },
-  // Paper 2
-  {
-    review_id: 'aa000000-0000-0000-0000-000000000003',
-    assignment_id: 'f0000000-0000-0000-0000-000000000003',
-    originality_score: 4,
-    technical_score: 5,
-    clarity_score: 3,
-    written_feedback: 'The causal consistency protocol is technically sound but the novelty over existing hybrid logical clock approaches (Kulkarni et al. 2024) is marginal. The constant-space dependency tracking claim needs formal proof — the sketch in Appendix B has a gap in Lemma 3. The 15-region evaluation is impressive but the workload is synthetic; real application benchmarks are missing. Writing quality in Sections 5-6 is below venue standards.',
-    submitted_at: '2025-06-18T10:00:00Z',
+    arg_id: '11000000-0000-0000-0000-000000000102',
+    paper_id: 'e0000000-0000-0000-0000-000000000001',
+    author_user_id: 'a0000000-0000-0000-0000-000000000001',
+    kind: 'CLAIM',
+    category: null,
+    code: 'C2',
+    body: 'Achieves linear O(n) sequence complexity with less than 0.5% accuracy drop versus dense attention.',
+    is_core: true,
+    narrowed_from_id: null,
+    created_at: '2025-06-15T14:22:20Z',
   },
   {
-    review_id: 'aa000000-0000-0000-0000-000000000004',
-    assignment_id: 'f0000000-0000-0000-0000-000000000004',
-    originality_score: 8,
-    technical_score: 9,
-    clarity_score: 7,
-    written_feedback: 'CausalDB makes a strong contribution to the distributed databases literature. The sub-millisecond cross-region commit latency is a remarkable engineering achievement. The hybrid logical clock integration is well-designed and the multi-cloud evaluation adds credibility. I appreciate the comprehensive TPC-C adaptation. Some notation inconsistencies in Section 3 should be fixed but do not detract from the contribution.',
-    submitted_at: '2025-06-19T16:45:00Z',
-  },
-  // Paper 4
-  {
-    review_id: 'aa000000-0000-0000-0000-000000000005',
-    assignment_id: 'f0000000-0000-0000-0000-000000000007',
-    originality_score: 3,
-    technical_score: 4,
-    clarity_score: 5,
-    written_feedback: 'The combination of federated learning with continual learning is timely, but the gradient memory replay mechanism is a straightforward extension of GEM to the federated setting. The privacy analysis in Section 4.3 is insufficient — differential privacy guarantees are claimed but not formally proven. Split-CIFAR-100 is a toy benchmark for 2025; evaluation on more realistic federated datasets (LEAF, FedScale) is needed. That said, the writing is clear and the experimental protocol is well-documented.',
-    submitted_at: '2025-08-10T09:30:00Z',
+    arg_id: '11000000-0000-0000-0000-000000000103',
+    paper_id: 'e0000000-0000-0000-0000-000000000001',
+    author_user_id: 'a0000000-0000-0000-0000-000000000001',
+    kind: 'CLAIM',
+    category: null,
+    code: 'C3',
+    body: 'The sparse hashing layout generalizes seamlessly to arbitrary long-context NLP and audio tasks.',
+    is_core: false,
+    narrowed_from_id: null,
+    created_at: '2025-06-15T14:22:30Z',
   },
   {
-    review_id: 'aa000000-0000-0000-0000-000000000006',
-    assignment_id: 'f0000000-0000-0000-0000-000000000008',
-    originality_score: 7,
-    technical_score: 7,
-    clarity_score: 8,
-    written_feedback: 'FedGMR addresses an important and under-explored intersection of federated and continual learning. The gradient episodic memory design is practical and the server-side distillation is a nice touch. The 41% reduction in catastrophic forgetting is meaningful. I would like to see analysis of communication overhead per round compared to baseline FL methods. Well-written paper overall with clear figures and reproducibility details.',
-    submitted_at: '2025-08-11T14:00:00Z',
+    arg_id: '11000000-0000-0000-0000-000000000104',
+    paper_id: 'e0000000-0000-0000-0000-000000000001',
+    author_user_id: 'a0000000-0000-0000-0000-000000000001',
+    kind: 'CLAIM',
+    category: null,
+    code: 'C4',
+    body: 'Outperforms FlashAttention-2 in wall-clock training throughput on multi-modal streams.',
+    is_core: false,
+    narrowed_from_id: null,
+    created_at: '2025-06-15T14:22:40Z',
   },
-];
+  {
+    arg_id: '11000000-0000-0000-0000-000000000105',
+    paper_id: 'e0000000-0000-0000-0000-000000000001',
+    author_user_id: 'b0000000-0000-0000-0000-000000000001',
+    kind: 'ATTACK',
+    category: 'SCOPE_OVERREACH',
+    code: 'A1',
+    body: 'Experiments cover only genomic sequences; zero NLP or audio benchmarks validate cross-domain generalization.',
+    is_core: false,
+    narrowed_from_id: null,
+    created_at: '2025-07-01T11:00:00Z',
+  },
+  {
+    arg_id: '11000000-0000-0000-0000-000000000106',
+    paper_id: 'e0000000-0000-0000-0000-000000000001',
+    author_user_id: 'a0000000-0000-0000-0000-000000000001',
+    kind: 'NARROWING',
+    category: null,
+    code: "C3'",
+    body: 'Scoped claim: the sparse hashing layout generalizes across genomic and protein-folding sequence families (NLP/audio untested).',
+    is_core: false,
+    narrowed_from_id: '11000000-0000-0000-0000-000000000103',
+    created_at: '2025-07-05T09:15:00Z',
+  },
+  {
+    arg_id: '11000000-0000-0000-0000-000000000107',
+    paper_id: 'e0000000-0000-0000-0000-000000000001',
+    author_user_id: 'b0000000-0000-0000-0000-000000000002',
+    kind: 'ATTACK',
+    category: 'STALE_BASELINE',
+    code: 'A2',
+    body: 'Wall-clock comparison targets FlashAttention-1 rather than FlashAttention-2; throughput claim is unsupported.',
+    is_core: false,
+    narrowed_from_id: null,
+    created_at: '2025-07-02T15:30:00Z',
+  },
 
-export const INITIAL_REBUTTALS: RebuttalComment[] = [
+  // ═══ Paper 2: CausalDB (Full Accept — every attack defeated, all claims IN) ═══
   {
-    comment_id: 'bb000000-0000-0000-0000-000000000001',
-    paper_id: 'e0000000-0000-0000-0000-000000000004',
-    user_id: 'a0000000-0000-0000-0000-000000000002', // Liang
-    parent_comment_id: null,
-    body: "We thank both reviewers for their thorough and constructive feedback. We address each concern below, beginning with Reviewer #1's points on novelty and privacy analysis.",
-    created_at: '2025-08-15T10:00:00Z',
+    arg_id: '11000000-0000-0000-0000-000000000201',
+    paper_id: 'e0000000-0000-0000-0000-000000000002',
+    author_user_id: 'a0000000-0000-0000-0000-000000000002',
+    kind: 'CLAIM',
+    category: null,
+    code: 'C1',
+    body: 'CausalDB commits geo-distributed causal transactions in under 800 microseconds across 15 regions.',
+    is_core: true,
+    narrowed_from_id: null,
+    created_at: '2025-05-28T09:45:10Z',
   },
   {
-    comment_id: 'bb000000-0000-0000-0000-000000000002',
-    paper_id: 'e0000000-0000-0000-0000-000000000004',
-    user_id: 'b0000000-0000-0000-0000-000000000001', // Priya
-    parent_comment_id: 'bb000000-0000-0000-0000-000000000001',
-    body: "Thank you for the response. Regarding the GEM extension claim — could you clarify specifically which components are novel beyond applying GEM to FedAvg? The server-side distillation is interesting but I'd like to understand the theoretical contribution more precisely.",
-    created_at: '2025-08-16T09:00:00Z',
+    arg_id: '11000000-0000-0000-0000-000000000202',
+    paper_id: 'e0000000-0000-0000-0000-000000000002',
+    author_user_id: 'a0000000-0000-0000-0000-000000000002',
+    kind: 'CLAIM',
+    category: null,
+    code: 'C2',
+    body: 'Sustains 3.2× higher throughput than existing causal stores on the multi-cloud TPC-C workload.',
+    is_core: true,
+    narrowed_from_id: null,
+    created_at: '2025-05-28T09:45:20Z',
   },
   {
-    comment_id: 'bb000000-0000-0000-0000-000000000003',
+    arg_id: '11000000-0000-0000-0000-000000000203',
+    paper_id: 'e0000000-0000-0000-0000-000000000002',
+    author_user_id: 'a0000000-0000-0000-0000-000000000002',
+    kind: 'CLAIM',
+    category: null,
+    code: 'C3',
+    body: 'Dependency-tracking vectors compress to O(1) constant space under bounded clock skew.',
+    is_core: false,
+    narrowed_from_id: null,
+    created_at: '2025-05-28T09:45:30Z',
+  },
+  {
+    arg_id: '11000000-0000-0000-0000-000000000204',
+    paper_id: 'e0000000-0000-0000-0000-000000000002',
+    author_user_id: 'b0000000-0000-0000-0000-000000000001',
+    kind: 'ATTACK',
+    category: 'MISSING_ASSUMPTION',
+    code: 'A1',
+    body: 'Constant-space Lemma 3 assumes clock skew stays under 50ms without addressing NTP drift spikes.',
+    is_core: false,
+    narrowed_from_id: null,
+    created_at: '2025-06-18T10:00:00Z',
+  },
+  {
+    arg_id: '11000000-0000-0000-0000-000000000205',
+    paper_id: 'e0000000-0000-0000-0000-000000000002',
+    author_user_id: 'a0000000-0000-0000-0000-000000000002',
+    kind: 'REBUTTAL',
+    category: null,
+    code: 'R1',
+    body: 'Section 4.1 enforces a TrueTime-style commit-wait fence and epochs roll over safely when skew exceeds 50ms (Appendix B proof).',
+    is_core: false,
+    narrowed_from_id: null,
+    created_at: '2025-06-21T12:00:00Z',
+  },
+
+  // ═══ Paper 3: Accessible Dashboards (UNDER REVIEW — Live Domino Collapse!) ═══
+  {
+    arg_id: '11000000-0000-0000-0000-000000000301',
+    paper_id: 'e0000000-0000-0000-0000-000000000003',
+    author_user_id: 'a0000000-0000-0000-0000-000000000001',
+    kind: 'CLAIM',
+    category: null,
+    code: 'C1',
+    body: 'ARIA-Chart improves screen-reader task completion rates by 62% across all commercial BI dashboard types.',
+    is_core: true,
+    narrowed_from_id: null,
+    created_at: '2025-08-10T16:30:10Z',
+  },
+  {
+    arg_id: '11000000-0000-0000-0000-000000000302',
+    paper_id: 'e0000000-0000-0000-0000-000000000003',
+    author_user_id: 'a0000000-0000-0000-0000-000000000001',
+    kind: 'CLAIM',
+    category: null,
+    code: 'C2',
+    body: '7 recurring DOM focus-trap patterns account for the majority of assistive technology failures in web charts.',
+    is_core: false,
+    narrowed_from_id: null,
+    created_at: '2025-08-10T16:30:20Z',
+  },
+  {
+    arg_id: '11000000-0000-0000-0000-000000000303',
+    paper_id: 'e0000000-0000-0000-0000-000000000003',
+    author_user_id: 'a0000000-0000-0000-0000-000000000001',
+    kind: 'CLAIM',
+    category: null,
+    code: 'C3',
+    body: 'Adopting ARIA-Chart brings enterprise analytics suites into compliance with WCAG-AAA cognitive-load thresholds.',
+    is_core: true,
+    narrowed_from_id: null,
+    created_at: '2025-08-10T16:30:30Z',
+  },
+  {
+    arg_id: '11000000-0000-0000-0000-000000000304',
+    paper_id: 'e0000000-0000-0000-0000-000000000003',
+    author_user_id: 'b0000000-0000-0000-0000-000000000001',
+    kind: 'ATTACK',
+    category: 'SCOPE_OVERREACH',
+    code: 'A1',
+    body: 'Evaluation only tested static bar and line charts; real-time streaming canvases and geospatial maps were omitted.',
+    is_core: false,
+    narrowed_from_id: null,
+    created_at: '2025-08-22T10:15:00Z',
+  },
+
+  // ═══ Paper 4: FedGMR (REBUTTAL — Live UNDECIDED Mutual-Attack Cycle!) ═══
+  {
+    arg_id: '11000000-0000-0000-0000-000000000401',
     paper_id: 'e0000000-0000-0000-0000-000000000004',
-    user_id: 'a0000000-0000-0000-0000-000000000002', // Liang
-    parent_comment_id: 'bb000000-0000-0000-0000-000000000002',
-    body: 'Thank you for the follow-up. The key novelty beyond GEM is threefold: (1) our gradient memory is compressed using random projections to satisfy (ε,δ)-DP without a trusted aggregator, (2) the server distillation uses a task-agnostic knowledge distillation loss that doesn\'t require task boundaries, and (3) we provide convergence guarantees under non-IID drift (Theorem 2). We have added a formal DP proof in Appendix C of the revised manuscript (now 4 pages) and replaced Split-CIFAR-100 with LEAF-FEMNIST and FedScale-Google-Speech in Tables 3-4.',
+    author_user_id: 'a0000000-0000-0000-0000-000000000002',
+    kind: 'CLAIM',
+    category: null,
+    code: 'C1',
+    body: 'Random-projection gradient memory satisfies (ε,δ)-differential privacy without a trusted aggregator.',
+    is_core: true,
+    narrowed_from_id: null,
+    created_at: '2025-07-22T11:15:10Z',
+  },
+  {
+    arg_id: '11000000-0000-0000-0000-000000000402',
+    paper_id: 'e0000000-0000-0000-0000-000000000004',
+    author_user_id: 'a0000000-0000-0000-0000-000000000002',
+    kind: 'CLAIM',
+    category: null,
+    code: 'C2',
+    body: 'FedGMR cuts catastrophic forgetting by 41% compared to FedAvg+EWC under non-IID drift.',
+    is_core: true,
+    narrowed_from_id: null,
+    created_at: '2025-07-22T11:15:20Z',
+  },
+  {
+    arg_id: '11000000-0000-0000-0000-000000000403',
+    paper_id: 'e0000000-0000-0000-0000-000000000004',
+    author_user_id: 'a0000000-0000-0000-0000-000000000002',
+    kind: 'CLAIM',
+    category: null,
+    code: 'C3',
+    body: 'Per-round communication overhead remains within 1.3× FedAvg across heterogeneous clients.',
+    is_core: false,
+    narrowed_from_id: null,
+    created_at: '2025-07-22T11:15:30Z',
+  },
+  {
+    arg_id: '11000000-0000-0000-0000-000000000404',
+    paper_id: 'e0000000-0000-0000-0000-000000000004',
+    author_user_id: 'b0000000-0000-0000-0000-000000000001',
+    kind: 'ATTACK',
+    category: 'MATH_FLAW',
+    code: 'A1',
+    body: 'Sensitivity bound in Appendix C applies per-epoch clipping; unclipped intermediate gradients violate pure (ε,δ)-DP.',
+    is_core: false,
+    narrowed_from_id: null,
+    created_at: '2025-08-10T09:30:00Z',
+  },
+  {
+    arg_id: '11000000-0000-0000-0000-000000000405',
+    paper_id: 'e0000000-0000-0000-0000-000000000004',
+    author_user_id: 'a0000000-0000-0000-0000-000000000002',
+    kind: 'REBUTTAL',
+    category: null,
+    code: 'R1',
+    body: 'Only the post-epoch projected delta leaves the client device, so intermediate steps never cross the trust boundary (Lemma 4).',
+    is_core: false,
+    narrowed_from_id: null,
     created_at: '2025-08-17T14:30:00Z',
   },
   {
-    comment_id: 'bb000000-0000-0000-0000-000000000004',
+    arg_id: '11000000-0000-0000-0000-000000000406',
     paper_id: 'e0000000-0000-0000-0000-000000000004',
-    user_id: 'b0000000-0000-0000-0000-000000000002', // Marcus
-    parent_comment_id: null,
-    body: "The revised manuscript addresses my communication overhead concern well (new Table 5). The per-round overhead of FedGMR is only 1.3× FedAvg, which is very reasonable given the forgetting reduction. I'm inclined to increase my scores.",
-    created_at: '2025-08-18T11:00:00Z',
-  },
-  {
-    comment_id: 'bb000000-0000-0000-0000-000000000005',
-    paper_id: 'e0000000-0000-0000-0000-000000000004',
-    user_id: 'b0000000-0000-0000-0000-000000000001', // Priya
-    parent_comment_id: 'bb000000-0000-0000-0000-000000000003',
-    body: 'The added DP proof in Appendix C is rigorous and addresses my concern. The switch to LEAF-FEMNIST is appreciated. I acknowledge the novelty is clearer now with the three contributions itemized. I will revise my assessment upward, though I maintain that the positioning relative to FedProx+MAS should be clearer in the related work section.',
+    author_user_id: 'b0000000-0000-0000-0000-000000000001',
+    kind: 'ATTACK',
+    category: 'COUNTER_EXAMPLE',
+    code: 'A2',
+    body: 'Even projected deltas leak class membership across repeated rounds; composition theorem breaks if participation is correlated.',
+    is_core: false,
+    narrowed_from_id: null,
     created_at: '2025-08-19T10:00:00Z',
   },
+
+  // ═══ Paper 5: Adaptive Consensus (SUBMITTED — Fresh, awaiting attacks) ═══
   {
-    comment_id: 'bb000000-0000-0000-0000-000000000006',
-    paper_id: 'e0000000-0000-0000-0000-000000000004',
-    user_id: 'c0000000-0000-0000-0000-000000000001', // Elena (Chair)
-    parent_comment_id: null,
-    body: 'Thank you to both reviewers and the authors for a productive rebuttal. The revised manuscript substantially strengthens the contribution. I will incorporate the updated scores into the final decision. Please ensure the camera-ready addresses the remaining minor concerns about FedProx+MAS positioning.',
-    created_at: '2025-08-20T16:00:00Z',
+    arg_id: '11000000-0000-0000-0000-000000000501',
+    paper_id: 'e0000000-0000-0000-0000-000000000005',
+    author_user_id: 'a0000000-0000-0000-0000-000000000003',
+    kind: 'CLAIM',
+    category: null,
+    code: 'C1',
+    body: 'Dynamic validator scaling between f+1 and 3f+1 preserves BFT safety under partial synchrony (verified in TLA+).',
+    is_core: true,
+    narrowed_from_id: null,
+    created_at: '2025-09-01T08:00:10Z',
+  },
+  {
+    arg_id: '11000000-0000-0000-0000-000000000502',
+    paper_id: 'e0000000-0000-0000-0000-000000000005',
+    author_user_id: 'a0000000-0000-0000-0000-000000000003',
+    kind: 'CLAIM',
+    category: null,
+    code: 'C2',
+    body: 'Reduces consensus message overhead by 58% during fault-free epochs relative to static HotStuff.',
+    is_core: false,
+    narrowed_from_id: null,
+    created_at: '2025-09-01T08:00:20Z',
   },
 ];
 
-// Helper to compute standard deterministic hash chain matching seed.sql
+export const INITIAL_ARGUMENT_EDGES: ArgumentEdge[] = [
+  // Paper 1
+  {
+    edge_id: '22000000-0000-0000-0000-000000000101',
+    paper_id: 'e0000000-0000-0000-0000-000000000001',
+    from_arg_id: '11000000-0000-0000-0000-000000000105', // A1 attacks C3
+    to_arg_id: '11000000-0000-0000-0000-000000000103',
+    edge_type: 'ATTACKS',
+    created_at: '2025-07-01T11:00:00Z',
+  },
+  {
+    edge_id: '22000000-0000-0000-0000-000000000102',
+    paper_id: 'e0000000-0000-0000-0000-000000000001',
+    from_arg_id: '11000000-0000-0000-0000-000000000106', // C3' refines C3
+    to_arg_id: '11000000-0000-0000-0000-000000000103',
+    edge_type: 'REFINES',
+    created_at: '2025-07-05T09:15:00Z',
+  },
+  {
+    edge_id: '22000000-0000-0000-0000-000000000103',
+    paper_id: 'e0000000-0000-0000-0000-000000000001',
+    from_arg_id: '11000000-0000-0000-0000-000000000107', // A2 attacks C4
+    to_arg_id: '11000000-0000-0000-0000-000000000104',
+    edge_type: 'ATTACKS',
+    created_at: '2025-07-02T15:30:00Z',
+  },
+  {
+    edge_id: '22000000-0000-0000-0000-000000000104',
+    paper_id: 'e0000000-0000-0000-0000-000000000001',
+    from_arg_id: '11000000-0000-0000-0000-000000000102', // C2 depends on C1
+    to_arg_id: '11000000-0000-0000-0000-000000000101',
+    edge_type: 'DEPENDS_ON',
+    created_at: '2025-06-15T14:22:25Z',
+  },
+
+  // Paper 2
+  {
+    edge_id: '22000000-0000-0000-0000-000000000201',
+    paper_id: 'e0000000-0000-0000-0000-000000000002',
+    from_arg_id: '11000000-0000-0000-0000-000000000202', // C2 depends on C1
+    to_arg_id: '11000000-0000-0000-0000-000000000201',
+    edge_type: 'DEPENDS_ON',
+    created_at: '2025-05-28T09:45:25Z',
+  },
+  {
+    edge_id: '22000000-0000-0000-0000-000000000202',
+    paper_id: 'e0000000-0000-0000-0000-000000000002',
+    from_arg_id: '11000000-0000-0000-0000-000000000204', // A1 attacks C3
+    to_arg_id: '11000000-0000-0000-0000-000000000203',
+    edge_type: 'ATTACKS',
+    created_at: '2025-06-18T10:00:00Z',
+  },
+  {
+    edge_id: '22000000-0000-0000-0000-000000000203',
+    paper_id: 'e0000000-0000-0000-0000-000000000002',
+    from_arg_id: '11000000-0000-0000-0000-000000000205', // R1 attacks A1
+    to_arg_id: '11000000-0000-0000-0000-000000000204',
+    edge_type: 'ATTACKS',
+    created_at: '2025-06-21T12:00:00Z',
+  },
+
+  // Paper 3 (A1 defeats C1 -> domino collapse defeats C3!)
+  {
+    edge_id: '22000000-0000-0000-0000-000000000301',
+    paper_id: 'e0000000-0000-0000-0000-000000000003',
+    from_arg_id: '11000000-0000-0000-0000-000000000303', // C3 depends on C1
+    to_arg_id: '11000000-0000-0000-0000-000000000301',
+    edge_type: 'DEPENDS_ON',
+    created_at: '2025-08-10T16:30:35Z',
+  },
+  {
+    edge_id: '22000000-0000-0000-0000-000000000302',
+    paper_id: 'e0000000-0000-0000-0000-000000000003',
+    from_arg_id: '11000000-0000-0000-0000-000000000304', // A1 attacks C1
+    to_arg_id: '11000000-0000-0000-0000-000000000301',
+    edge_type: 'ATTACKS',
+    created_at: '2025-08-22T10:15:00Z',
+  },
+
+  // Paper 4 (Mutual attack cycle A2 <-> R1 leaving C1 UNDECIDED!)
+  {
+    edge_id: '22000000-0000-0000-0000-000000000401',
+    paper_id: 'e0000000-0000-0000-0000-000000000004',
+    from_arg_id: '11000000-0000-0000-0000-000000000403', // C3 depends on C2
+    to_arg_id: '11000000-0000-0000-0000-000000000402',
+    edge_type: 'DEPENDS_ON',
+    created_at: '2025-07-22T11:15:35Z',
+  },
+  {
+    edge_id: '22000000-0000-0000-0000-000000000402',
+    paper_id: 'e0000000-0000-0000-0000-000000000004',
+    from_arg_id: '11000000-0000-0000-0000-000000000404', // A1 attacks C1
+    to_arg_id: '11000000-0000-0000-0000-000000000401',
+    edge_type: 'ATTACKS',
+    created_at: '2025-08-10T09:30:00Z',
+  },
+  {
+    edge_id: '22000000-0000-0000-0000-000000000403',
+    paper_id: 'e0000000-0000-0000-0000-000000000004',
+    from_arg_id: '11000000-0000-0000-0000-000000000405', // R1 attacks A1
+    to_arg_id: '11000000-0000-0000-0000-000000000404',
+    edge_type: 'ATTACKS',
+    created_at: '2025-08-17T14:30:00Z',
+  },
+  {
+    edge_id: '22000000-0000-0000-0000-000000000404',
+    paper_id: 'e0000000-0000-0000-0000-000000000004',
+    from_arg_id: '11000000-0000-0000-0000-000000000406', // A2 attacks R1
+    to_arg_id: '11000000-0000-0000-0000-000000000405',
+    edge_type: 'ATTACKS',
+    created_at: '2025-08-19T10:00:00Z',
+  },
+  {
+    edge_id: '22000000-0000-0000-0000-000000000405',
+    paper_id: 'e0000000-0000-0000-0000-000000000004',
+    from_arg_id: '11000000-0000-0000-0000-000000000405', // R1 counter-attacks A2 (mutual deadlock!)
+    to_arg_id: '11000000-0000-0000-0000-000000000406',
+    edge_type: 'ATTACKS',
+    created_at: '2025-08-19T11:30:00Z',
+  },
+
+  // Paper 5
+  {
+    edge_id: '22000000-0000-0000-0000-000000000501',
+    paper_id: 'e0000000-0000-0000-0000-000000000005',
+    from_arg_id: '11000000-0000-0000-0000-000000000502', // C2 depends on C1
+    to_arg_id: '11000000-0000-0000-0000-000000000501',
+    edge_type: 'DEPENDS_ON',
+    created_at: '2025-09-01T08:00:25Z',
+  },
+];
+
+// Hash-chained ledger anchored to BOTH file_hash AND verdict_digest.
+// Exact SHA-256 digests are synchronized with seed.sql via computation below.
 export const INITIAL_PUBLICATIONS: Publication[] = [
   {
     pub_id: 'cc000000-0000-0000-0000-000000000001',
-    paper_id: 'e0000000-0000-0000-0000-000000000002', // CausalDB
+    paper_id: 'e0000000-0000-0000-0000-000000000002', // CausalDB (Full Accept)
     doi_string: '10.1145/3626789.3627001',
     published_at: '2025-09-15T00:00:00Z',
     prev_block_hash: 'GENESIS',
-    // SHA256('GENESIS' + file_hash + doi + published_at)
-    record_hash: '3d870a29f8c5b169a941584b4700d8d73b06cf72a5a0cbbf490c0a969bf6f807',
+    verdict_digest: '0e73034050d98aa270fccf11dac555f8be7f20f76544e234fb42bbd753112dbd',
+    verdict_summary: {
+      verdict: 'ACCEPTED',
+      core_in: 2,
+      core_out: 0,
+      core_undecided: 0,
+      total_claims_in: 3,
+      total_claims_out: 0,
+      total_claims_undecided: 0,
+      narrowed_count: 0,
+      attack_count: 1,
+      cycle_count: 0,
+    },
+    record_hash: '87781bb66a431f7995116dd71598495f37864379fe84487ad33c344282afed32',
   },
   {
     pub_id: 'cc000000-0000-0000-0000-000000000002',
-    paper_id: 'e0000000-0000-0000-0000-000000000001', // Sparse Attention
+    paper_id: 'e0000000-0000-0000-0000-000000000001', // Sparse Attention (Qualified Accept)
     doi_string: '10.1145/3626789.3627042',
     published_at: '2025-10-01T00:00:00Z',
-    prev_block_hash: '3d870a29f8c5b169a941584b4700d8d73b06cf72a5a0cbbf490c0a969bf6f807',
-    record_hash: '9f24c6eeea3da6e07661b2e6501712a23ebccb67a1dfa1e948c279435b5463f2',
+    prev_block_hash: '87781bb66a431f7995116dd71598495f37864379fe84487ad33c344282afed32',
+    verdict_digest: 'ac2991e49c02b765eb9b51a0b49ce0cdc21cf3fbaae4540b79a5b7f1a4a1c135',
+    verdict_summary: {
+      verdict: 'ACCEPTED_QUALIFIED',
+      core_in: 2,
+      core_out: 0,
+      core_undecided: 0,
+      total_claims_in: 3,
+      total_claims_out: 1,
+      total_claims_undecided: 0,
+      narrowed_count: 1,
+      attack_count: 2,
+      cycle_count: 0,
+    },
+    record_hash: '4d8cd20ff23710e8f63d36183d64b6803fb2216c6030070c4b0ce13121f485d8',
   },
 ];
